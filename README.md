@@ -7,7 +7,6 @@ I mainly work in my own projects & contributing with other users focusing on Bac
 
 Moreover, I often setting up my own rice desktops, mostly using the Qt framework and other useful tools.
 
-## <img src="assets/icons/eyes.gif" width="32"> What Drives Me
 I build to learn and share to grow. Every project solves a real problem and teaches me something new, including the open-source community gets it all.
 
 <!--tools-->
@@ -20,7 +19,6 @@ I build to learn and share to grow. Every project solves a real problem and teac
 
 <!-- tools.svg-->
 <img src="assets/tools.svg" width="100%" alt="Astro, VS Code, Vim, Git, Docker, Arch, Linux, Obsidian, Supabase, npm, Figma, Postgres, Selenium y Vercel">
-<br><br>
 
 <!-- stats.svg-->
 ## <img src="assets/icons/github.svg" width="30"> Stats
@@ -30,8 +28,4 @@ I build to learn and share to grow. Every project solves a real problem and teac
 
 <div align="center">
 
-### Contact in Bio. <img src="assets/icons/blueblob_jump.gif" width="30">
-
 </div>
-
-<img src="assets/footer.svg" width="100%" alt="footer"/>
