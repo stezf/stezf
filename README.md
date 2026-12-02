@@ -1,5 +1,5 @@
 <!--header-->
-# <img src="assets/icons/victory-hand.gif" width="32"> Hi There!
+# <img src="assets/icons/victory-hand.gif" width="32"> Hi There.
 
 I'm **Stezf**, an independent Software Developer.
 
