@@ -15,7 +15,7 @@ I build to learn and share to grow. Every project solves a real problem and teac
 
 <!-- languages.svg-->
 <img src="assets/languages.svg" width="100%" alt="HTML, CSS, JavaScript, TypeScript, Bash, Python, Go, Lua, QML">
-<br><br>
+<br><br><br><br>
 
 <!-- tools.svg-->
 <img src="assets/tools.svg" width="100%" alt="Astro, VS Code, Vim, Git, Docker, Arch, Linux, Obsidian, Supabase, npm, Figma, Postgres, Selenium y Vercel">
