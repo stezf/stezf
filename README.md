@@ -1,7 +1,7 @@
 <!--header-->
 # <img src="assets/icons/victory-hand.gif" width="32"> Hi There.
 
-I'm **Stezf**, an independent Software Developer.
+I'm **Stezf**, an independent Sw Developer.
 
 I mainly work in my own projects & contributing with other users focusing on Backend-Logic core.
 
