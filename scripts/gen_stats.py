@@ -37,16 +37,16 @@ DESTINATION = os.path.join(ROOT, "assets", "stats.svg")
 MESES = 8   # caben 8 slots más estrechos: mayo a la izquierda junto a junio,
             # y diciembre a la derecha, sin que choquen
 PITCH = 40   # reducido de 44 para que el gráfico quepa dentro del lienzo 1500
-CELDA = 36
+CELDA = 34
 HUECO = PITCH - CELDA
-ANCHO_LIENZO = 1500
+ANCHO_LIENZO = 1525
 
 # --- vertical ---------------------------------------------------------------
-BASE_RESUMEN = 40
+BASE_RESUMEN = 35
 CURVE_TOP = 92        # y of the curve peak
 CURVE_BASE = 268       # y of the curve floor
 MONTHS_TOP = 322       # baseline of the month labels
-MATRIX_TOP = 340      # y of the first row of cells
+MATRIX_TOP = 335      # y of the first row of cells
 CELL_HEIGHT = PITCH     # 7 days per column
 
 # Initials for Monday, Wednesday, Friday and Sunday. The identifier stays named
@@ -106,7 +106,7 @@ def fetch_html(owner):
         # parse finds no days at all.
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) stezf-profile-readme",
         "Accept": "text/html",
-    }
+    } 
     try:
         peticion = urllib.request.Request(url, headers=cabeceras)
         with urllib.request.urlopen(peticion, timeout=45) as respuesta:
@@ -214,15 +214,18 @@ def resumen_texto(window):
 def weeks(window):
     """Groups by week: [{total, [levels of the 7 days]}, ...].
 
-    Each day's level comes from NIVELES and the exact count, NOT from GitHub's
-    data-level: that one is a quartile of the user's own activity, so a day with
-    9 commits would top out at level 4 while here the top starts at 10+.
+    Cada día's level viene de NIVELES y el conteo exacto, no de data-level de
+    GitHub. La última semana puede ir incompleta (aún no terminó): se rellena
+    con días vacíos (nivel 0) para que el número de columnas cubra toda la
+    ventana y los labels de mes siempre caigan sobre una columna real.
     """
+    sorted_iso = sorted(window)
     columns = []
-    for i in range(0, len(window), 7):
-        trozo = [window[k] for k in sorted(window)[i:i + 7]]
-        if len(trozo) < 7:
-            break
+    for i in range(0, len(sorted_iso), 7):
+        trozo = [window[k] for k in sorted_iso[i:i + 7]]
+        # Rellenar con días vacíos si la semana está incompleta (aún no terminó).
+        while len(trozo) < 7:
+            trozo.append({"count": 0})
         columns.append({"total": sum(d["count"] for d in trozo),
                          "days": [level_for(d["count"]) for d in trozo]})
     return columns
@@ -262,7 +265,7 @@ def render(window, columns, metrics):
     # Centering needs the total width up front: sum every run and start at
     # (1500 - total)/2, since placing left to right would not know where it ends.
     SEPARADOR = 26
-    ESPACIO = 14
+    ESPACIO = 12
     runs = [
         ("%d" % info["total"], "num", False),
         ("contributions", "lab", True),
@@ -305,24 +308,25 @@ def render(window, columns, metrics):
     area = curve + ground
 
     # --- month labels ---
-    # Slots fijos para los 6 meses de la ventana, bien espaciados para que nunca
-    # choquen. Al llegar un nuevo mes, cada nombre rota un slot hacia la
-    # izquierda y el mes nuevo ocupa el slot derecho. Como las posiciones X son
-    # fijas, el texto nunca se solapa aunque la ventana se deslice con el tiempo.
-    seen_months = []
+    # Slots fijos alineados a columnas reales de la matriz donde inicia cada mes.
+    # Al llegar un mes nuevo, cada nombre rota un slot hacia la izquierda y el
+    # nuevo ocupa su propia columna (derecha). Como cada slot es una columna
+    # real, el label nunca cae sobre commits de otro mes ni se solapa con el
+    # vecino: los cambios de mes suelen ir separados por ~4 columnas (~160 px),
+    # mucho más que los ~45 px de ancho del texto.
+    month_columns = []  # (mes, columna) de cada cambio de mes
     previous_month = None
-    for iso in sorted(window):
+    for k, iso in enumerate(sorted(window)):
         m = date.fromisoformat(iso).month
         if m != previous_month:
-            seen_months.append(m)
+            month_columns.append((m, k // 7))
             previous_month = m
-    month_names = seen_months[-MESES:]
+    # Quedarse con los últimos MESES cambios de mes (los más recientes).
+    recent = month_columns[-MESES:]
 
-    slot_count = MESES
-    slot_w = graph_width / slot_count
     labels = []
-    for i, month in enumerate(month_names):
-        cx = grid_x + slot_w * (i + 0.5)
+    for month, column in recent:
+        cx = grid_x + column * PITCH + CELDA / 2
         labels.append('  <text class="month" x="%.1f" y="%d" text-anchor="middle">%s</text>'
                      % (cx, MONTHS_TOP, MONTHS[month - 1]))
     month_count = "\n".join(labels)
@@ -353,24 +357,24 @@ def render(window, columns, metrics):
     # --- the legend ---
     # BELOW the matrix, not to the right: only 178 units were left there and the
     # legend needed 260, so it ran off a 1500 wide canvas.
-    legend_y = MATRIX_TOP + 7 * PITCH + 34
+    legend_y = MATRIX_TOP + 7 * PITCH + 50
     # The whole block is measured and started at (1500 - total)/2, same as the
     # numbers line: eyeballing the center never comes out right.
     HUECO_TEXTO = 16
     PASO_CUADRADO = 39
-    ANCHO_CUADRADO = 30
+    ANCHO_CUADRADO = 32
     legend_width = (metrics.width("-", 24, seguro=False) + HUECO_TEXTO
                      + 5 * ANCHO_CUADRADO + 4 * (PASO_CUADRADO - ANCHO_CUADRADO)
                      + HUECO_TEXTO + metrics.width("+", 24, seguro=False))
     x = (ANCHO_LIENZO - legend_width) / 2
     legend = []
     legend.append('  <text class="esc" x="%.1f" y="%d">-</text>' % (x, legend_y))
-    x += metrics.width("-", 24, seguro=False) + HUECO_TEXTO
+    x += metrics.width("-", 5, seguro=False) + HUECO_TEXTO
     for level in range(5):
         legend.append(
             '  <rect class="cuadrado n%d" x="%.1f" y="%d" width="%d" height="%d"'
             ' fill="%s" fill-opacity="%s" stroke="%s" stroke-opacity="%s"/>'
-            % (level, x, legend_y - 27, ANCHO_CUADRADO, ANCHO_CUADRADO,
+            % (level, x, legend_y - 22, ANCHO_CUADRADO, ANCHO_CUADRADO,
                COLOR_NIVEL[level],
                "1" if level else ".55", COLOR_BORDE, ".18" if level else ".38"))
         x += PASO_CUADRADO
