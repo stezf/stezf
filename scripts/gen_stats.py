@@ -34,8 +34,9 @@ METRICS_PATH = os.path.join(HERE, "text-metrics.json")
 DESTINATION = os.path.join(ROOT, "assets", "stats.svg")
 
 # --- matrix window and size -------------------------------------------------
-MESES = 6
-PITCH = 44
+MESES = 8   # caben 8 slots más estrechos: mayo a la izquierda junto a junio,
+            # y diciembre a la derecha, sin que choquen
+PITCH = 40   # reducido de 44 para que el gráfico quepa dentro del lienzo 1500
 CELDA = 36
 HUECO = PITCH - CELDA
 ANCHO_LIENZO = 1500
@@ -304,23 +305,26 @@ def render(window, columns, metrics):
     area = curve + ground
 
     # --- month labels ---
-    # Months do NOT fall on column boundaries (May 1 landed inside the column
-    # starting April 26), so days are walked and the column holding the first of
-    # each month is labeled. If two months share a column only the first one is
-    # labeled, otherwise the labels overlap.
-    labels = []
-    seen = set()
+    # Slots fijos para los 6 meses de la ventana, bien espaciados para que nunca
+    # choquen. Al llegar un nuevo mes, cada nombre rota un slot hacia la
+    # izquierda y el mes nuevo ocupa el slot derecho. Como las posiciones X son
+    # fijas, el texto nunca se solapa aunque la ventana se deslice con el tiempo.
+    seen_months = []
     previous_month = None
-    for k, iso in enumerate(sorted(window)):
-        month = date.fromisoformat(iso).month
-        if month != previous_month:
-            column = k // 7
-            if column not in seen:
-                seen.add(column)
-                labels.append('  <text class="month" x="%.1f" y="%d">%s</text>'
-                                 % (grid_x + column * PITCH, MONTHS_TOP,
-                                    MONTHS[month - 1]))
-            previous_month = month
+    for iso in sorted(window):
+        m = date.fromisoformat(iso).month
+        if m != previous_month:
+            seen_months.append(m)
+            previous_month = m
+    month_names = seen_months[-MESES:]
+
+    slot_count = MESES
+    slot_w = graph_width / slot_count
+    labels = []
+    for i, month in enumerate(month_names):
+        cx = grid_x + slot_w * (i + 0.5)
+        labels.append('  <text class="month" x="%.1f" y="%d" text-anchor="middle">%s</text>'
+                     % (cx, MONTHS_TOP, MONTHS[month - 1]))
     month_count = "\n".join(labels)
 
     # --- the matrix ---
