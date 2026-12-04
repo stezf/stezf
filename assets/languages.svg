@@ -31,8 +31,8 @@
          same <g> as the transform the browser recomputes the filter region every
          frame and can clip the shadow as the chip moves. -->
     <filter id="chip-shadow" x="-25%" y="-25%" width="150%" height="150%">
-      <feDropShadow dx="0" dy="5" stdDeviation="5"
-                    flood-color="#080808" flood-opacity=".19"/>
+      <feDropShadow dx="-6" dy="6" stdDeviation="6"
+                    flood-color="#020202" flood-opacity=".32"/>
     </filter>
   </defs>
 
