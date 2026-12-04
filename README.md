@@ -10,7 +10,7 @@ Moreover, I often setting up my own rice desktops, mostly using the Qt framework
 I build to learn and share to grow. Every project solves a real problem and teaches me something new, including the open-source community gets it all.
 
 <!--tools-->
-## <img src="assets/icons/tool.svg" width="5%"> Stack & Tool Box
+# <img src="assets/icons/tool.svg" width="5%"> Stack & Tool Box
 
 
 <!-- languages.svg-->
@@ -20,7 +20,7 @@ I build to learn and share to grow. Every project solves a real problem and teac
 <img src="assets/tools.svg" width="100%" alt="Astro, VS Code, Vim, Git, Docker, Arch, Linux, Obsidian, Supabase, npm, Figma, Postgres, Selenium y Vercel">
 
 <!-- stats.svg-->
-## <img src="assets/icons/github.svg" width="5%"> Stats
+# <img src="assets/icons/github.svg" width="5%"> Stats
 
 <img src="assets/stats.svg" width="100%" alt="Activity"/>
 <div align="center">
