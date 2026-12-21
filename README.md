@@ -1,7 +1,7 @@
 <!--header-->
 # <img src="assets/icons/victory-hand.gif" width="32"> Hey There!
 
-I mainly work in my own projects & contributing with other users focusing on Backend-Logic core.
+I mainly work in my own projects & contributing with other users focusing mostly on Backend Core.
 
 Moreover, I often setting up my own rice desktops, mostly using the Qt framework and other useful tools.
 
